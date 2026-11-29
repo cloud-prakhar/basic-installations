@@ -2,16 +2,16 @@
 
 Install `helm`, the package manager for Kubernetes, on **Windows**, **WSL2**, **macOS**, and **Linux**.
 
-Versions current as of **2026-11-29**: Helm **v4.3.2**. Time: 5 minutes. Cost: free.
+Versions current as of **2026-11-29**: Helm **v4.3.2**. The Ubuntu/WSL2 steps (§5) were run end to end on Ubuntu 24.04 and 22.04 on that date. Time: 5 minutes. Cost: free.
 
 Jump to your platform:
 
 | Platform | Section |
 |----------|---------|
 | Windows 10/11 (PowerShell) | [§4 Windows](#4-windows) |
-| WSL2 (Ubuntu on Windows) | [§5 WSL2](#5-wsl2) |
+| WSL2 **or** Ubuntu (22.04 / 24.04, desktop, server, EC2) | [§5 WSL2 and Ubuntu](#5-wsl2-and-ubuntu) |
 | macOS (Intel and Apple Silicon) | [§6 macOS](#6-macos) |
-| Linux (Ubuntu/Debian, Fedora/RHEL, any distro) | [§7 Linux](#7-linux) |
+| Other Linux (Fedora, RHEL, Amazon Linux, Arch, …) | [§7 Linux](#7-linux-other-distributions) |
 
 ---
 
@@ -21,9 +21,9 @@ Jump to your platform:
 2. [Helm 4 vs Helm 3](#2-helm-4-vs-helm-3)
 3. [Before you start](#3-before-you-start)
 4. [Windows](#4-windows)
-5. [WSL2](#5-wsl2)
+5. [WSL2 and Ubuntu](#5-wsl2-and-ubuntu)
 6. [macOS](#6-macos)
-7. [Linux](#7-linux)
+7. [Linux (other distributions)](#7-linux-other-distributions)
 8. [Verify the installation](#8-verify-the-installation)
 9. [First use: add a repository and install a chart](#9-first-use-add-a-repository-and-install-a-chart)
 10. [Optional: shell completion](#10-optional-shell-completion)
@@ -151,34 +151,167 @@ Close and reopen PowerShell.
 
 ---
 
-## 5. WSL2
+## 5. WSL2 and Ubuntu
 
-Install Helm **inside** WSL with the Linux steps. A Windows `helm.exe` is a separate install with separate settings.
+This section is complete on its own: **WSL2 users and Ubuntu users (desktop, server, or EC2) follow only this section.** Every command and output below was tested on Ubuntu **24.04** and **22.04** on 2026-11-29.
 
-### 5.1 Install
+On WSL2, run everything in your **WSL terminal**, not PowerShell, and install Helm **inside** Ubuntu even if Windows already has it (§5.5).
 
-Open your WSL terminal and follow **[§7 Option A](#option-a--official-install-script-any-distro-recommended)** or **[§7 Option B](#option-b--apt-ubuntu--debian)**. Both work unchanged.
+Pick **one** of Option A or B.
 
-### 5.2 Things that differ from Windows
+| | Option A — install script | Option B — apt repository |
+|---|---|---|
+| Gets you | The **newest** release (v4.3.2 at time of testing) | The repository's current build — lagged slightly (v4.3.0 at time of testing) |
+| Upgrades | Re-run the script | Automatic with `sudo apt upgrade` |
+| Installs to | `/usr/local/bin/helm` | `/usr/bin/helm` |
+| Best for | Learners who want the latest | Servers / machines you keep patched with apt |
 
-| Thing | In WSL it lives at | On Windows it lives at |
-|-------|-------------------|------------------------|
-| kubeconfig (which cluster Helm talks to) | `~/.kube/config` | `%USERPROFILE%\.kube\config` |
-| Added chart repositories | `~/.config/helm/` | `%APPDATA%\helm\` |
-| Chart cache | `~/.cache/helm/` | `%TEMP%\helm\` |
+### 5.1 Option A — official install script (recommended)
 
-So `helm repo add` in Windows does not show up in WSL, and a cluster created on Windows is invisible to WSL Helm until you share the kubeconfig — see [kubectl.md §9.3](./kubectl.md#93-sharing-one-kubeconfig-between-windows-and-wsl2).
-
-Check that the Linux `helm` is the one that runs:
+The Helm project's script finds the right build for your CPU, **verifies its checksum**, and installs it. Download it first so you can read it before running — a good habit with any install script:
 
 ```bash
-# WSL terminal
-type -a helm
+# Ubuntu / WSL terminal
+sudo apt-get install -y curl git
+curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4
+chmod 700 get_helm.sh
+./get_helm.sh
+rm get_helm.sh
 ```
 
-The first line should be a Linux path (`/usr/local/bin/helm` or `/usr/bin/helm`), not `/mnt/c/.../helm.exe`.
+`git` is not needed to install Helm, but without it the script prints `[WARNING] Could not find git. It is required for plugin installation.` — installing it first avoids the scare and lets you use Helm plugins later.
 
-➡️ Now go to [§8 Verify](#8-verify-the-installation).
+**Expected output:**
+
+```text
+Downloading https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz
+Verifying checksum... Done.
+Preparing to install helm into /usr/local/bin
+helm installed into /usr/local/bin/helm
+```
+
+It asks for your `sudo` password to write to `/usr/local/bin`.
+
+**Variations:**
+
+```bash
+# Pin a version (e.g. a course that requires Helm 3)
+./get_helm.sh --version v3.19.2
+
+# No sudo: install into your home folder. The folder MUST exist first,
+# otherwise the script fails with "Failed to install helm".
+mkdir -p ~/.local/bin
+HELM_INSTALL_DIR=$HOME/.local/bin USE_SUDO=false ./get_helm.sh
+```
+
+`~/.local/bin` is on your `PATH` automatically on Ubuntu once it exists — open a new terminal after creating it.
+
+### 5.2 Option B — apt repository
+
+```bash
+# Ubuntu / WSL terminal
+sudo apt-get update
+sudo apt-get install -y curl gpg apt-transport-https
+
+# 1. Add the repository's signing key
+curl -fsSL https://packages.buildkite.com/helm-linux/helm-debian/gpgkey \
+  | gpg --dearmor | sudo tee /usr/share/keyrings/helm.gpg > /dev/null
+
+# 2. Add the repository
+echo "deb [signed-by=/usr/share/keyrings/helm.gpg] https://packages.buildkite.com/helm-linux/helm-debian/any/ any main" \
+  | sudo tee /etc/apt/sources.list.d/helm-stable-debian.list
+
+# 3. Install
+sudo apt-get update
+sudo apt-get install -y helm
+```
+
+> [!WARNING]
+> Older guides use `https://baltocdn.com/helm/stable/debian/`. That repository has been **retired**; `apt-get update` fails on it. If you have it in `/etc/apt/sources.list.d/`, delete that file first.
+
+> [!TIP]
+> **Do not mix A and B.** With both, `/usr/local/bin/helm` (script) wins over `/usr/bin/helm` (apt), and `apt upgrade` seems to do nothing. To switch from A to B: `sudo rm /usr/local/bin/helm && hash -r`.
+
+### 5.3 Verify
+
+```bash
+# Ubuntu / WSL terminal
+hash -r                 # forget old command locations (only matters if you switched methods)
+type -a helm
+helm version --short
+```
+
+**Expected output — Option A:**
+
+```text
+helm is /usr/local/bin/helm
+v4.3.2+g8346aaa
+```
+
+**Expected output — Option B:**
+
+```text
+helm is /usr/sbin/helm
+helm is /usr/bin/helm
+helm is /sbin/helm
+helm is /bin/helm
+v4.3.0+gbec5b06
+```
+
+Four lines for one program is normal on Ubuntu: `/bin` and `/sbin` are links into `/usr`, and the apt package adds a `/usr/sbin/helm` link. They all point at the same file.
+
+Then check that Helm can reach its chart repositories (works without a cluster):
+
+```bash
+helm repo add podinfo https://stefanprodan.github.io/podinfo
+helm repo update
+```
+
+**Expected output:**
+
+```text
+"podinfo" has been added to your repositories
+...
+Update Complete. ⎈Happy Helming!⎈
+```
+
+And, before you have a cluster, this error is **expected**:
+
+```bash
+helm list --all-namespaces
+```
+
+```text
+Error: kubernetes cluster unreachable: Get "http://localhost:8080/version": dial tcp 127.0.0.1:8080: connect: connection refused
+```
+
+Helm is fine — there is no cluster or kubeconfig yet. Once `kubectl get nodes` works, `helm list` will too.
+
+### 5.4 Tab completion
+
+```bash
+# Ubuntu / WSL terminal
+sudo apt-get install -y bash-completion
+echo 'source <(helm completion bash)' >> ~/.bashrc
+source ~/.bashrc
+```
+
+Test: `helm ins<Tab>` → `helm install`.
+
+### 5.5 WSL2 only: Windows and WSL are separate
+
+Skip this on native Ubuntu.
+
+| Thing | In WSL | On Windows |
+|-------|--------|------------|
+| The program | `helm` (Linux) | `helm.exe` — visible from WSL only under that name |
+| Which cluster it talks to | `~/.kube/config` | `%USERPROFILE%\.kube\config` |
+| Repositories you added | `~/.config/helm/` | `%APPDATA%\helm\` |
+| Chart cache | `~/.cache/helm/` | `%TEMP%\helm\` |
+
+So a `helm repo add` done in PowerShell does not show up in WSL, and a cluster created from Windows is invisible to WSL Helm until you share the kubeconfig — see [kubectl.md §9.3](./kubectl.md#93-sharing-one-kubeconfig-between-windows-and-wsl2). Do not alias `helm=helm.exe`.
+
+➡️ Done. Next: [§9 — install your first chart](#9-first-use-add-a-repository-and-install-a-chart) once you have a cluster.
 
 ---
 
@@ -223,7 +356,9 @@ rm -rf "darwin-${ARCH}" "${FILE}" "${FILE}.sha256sum"
 
 ---
 
-## 7. Linux
+## 7. Linux (other distributions)
+
+**On Ubuntu or Debian? Use [§5 WSL2 and Ubuntu](#5-wsl2-and-ubuntu) instead.**
 
 ### Option A — Official install script (any distro, recommended)
 
@@ -255,39 +390,19 @@ Script options:
 
 ```bash
 ./get_helm.sh --version v3.19.2                          # pin a specific version (here, Helm 3)
-HELM_INSTALL_DIR=$HOME/.local/bin USE_SUDO=false ./get_helm.sh   # install without sudo
+mkdir -p ~/.local/bin && HELM_INSTALL_DIR=$HOME/.local/bin USE_SUDO=false ./get_helm.sh   # install without sudo (folder must exist)
 ```
 
-### Option B — apt (Ubuntu / Debian)
-
-```bash
-# Terminal
-sudo apt-get update
-sudo apt-get install -y curl gpg apt-transport-https
-
-curl -fsSL https://packages.buildkite.com/helm-linux/helm-debian/gpgkey \
-  | gpg --dearmor | sudo tee /usr/share/keyrings/helm.gpg > /dev/null
-
-echo "deb [signed-by=/usr/share/keyrings/helm.gpg] https://packages.buildkite.com/helm-linux/helm-debian/any/ any main" \
-  | sudo tee /etc/apt/sources.list.d/helm-stable-debian.list
-
-sudo apt-get update
-sudo apt-get install -y helm
-```
-
-> [!WARNING]
-> Older guides use `https://baltocdn.com/helm/stable/debian/`. That repository has been **retired** and no longer resolves; `apt-get update` fails on it. If you have it in `/etc/apt/sources.list.d/`, delete that file and use the commands above.
-
-### Option C — dnf (Fedora)
+### Option B — dnf (Fedora)
 
 ```bash
 # Terminal
 sudo dnf install -y helm
 ```
 
-Fedora's own package can trail the latest release by a few weeks. On RHEL / Rocky / Amazon Linux, use Option A or D.
+Fedora's own package can trail the latest release by a few weeks. On RHEL / Rocky / Amazon Linux, use Option A or C.
 
-### Option D — Manual download
+### Option C — Manual download
 
 ```bash
 # Terminal
@@ -309,7 +424,7 @@ sudo install -m 0755 "linux-${ARCH}/helm" /usr/local/bin/helm
 rm -rf "linux-${ARCH}" "${FILE}" "${FILE}.sha256sum"
 ```
 
-### Option E — Snap
+### Option D — Snap
 
 ```bash
 sudo snap install helm --classic
@@ -330,7 +445,7 @@ helm version --short
 **Expected output:**
 
 ```text
-v4.3.2+g<commit>
+v4.3.2+g8346aaa
 ```
 
 A version starting with `v4.` (or `v3.` if you pinned Helm 3) and no error = installed.
@@ -341,7 +456,7 @@ Check that Helm can reach your cluster (needs a running cluster — skip this if
 helm list --all-namespaces
 ```
 
-**Expected output:** a header line `NAME  NAMESPACE  REVISION ...` and probably no rows. An error like `Kubernetes cluster unreachable` means Helm is fine but there is no working kubeconfig — see §12.
+**Expected output:** a header line `NAME  NAMESPACE  REVISION ...` and probably no rows. An error like `kubernetes cluster unreachable` means Helm is fine but there is no working kubeconfig — see §12.
 
 ---
 
@@ -425,7 +540,7 @@ Add-Content $PROFILE 'helm completion powershell | Out-String | Invoke-Expressio
 | Windows manual | Re-run §4 Option D | Delete `%USERPROFILE%\bin\helm.exe` |
 | Homebrew | `brew upgrade helm` | `brew uninstall helm` |
 | Install script / manual (Linux, macOS) | Re-run the script or download steps | `sudo rm /usr/local/bin/helm` |
-| apt | `sudo apt-get update && sudo apt-get install --only-upgrade helm` | `sudo apt-get remove -y helm` |
+| apt (Ubuntu / WSL2) | `sudo apt-get update && sudo apt-get install --only-upgrade helm` | `sudo apt-get remove -y helm` |
 | dnf | `sudo dnf upgrade helm` | `sudo dnf remove -y helm` |
 | Snap | `sudo snap refresh helm` | `sudo snap remove helm` |
 
@@ -452,12 +567,16 @@ Remove-Item -Recurse -Force "$env:APPDATA\helm", "$env:TEMP\helm" -ErrorAction S
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | `helm: command not found` / `'helm' is not recognized` | Not on `PATH`, or terminal opened before installing | Open a new terminal; check the install folder is on `PATH` |
-| `Error: Kubernetes cluster unreachable: Get "http://localhost:8080/version"` | No kubeconfig, or the cluster is stopped | Run `kubectl get nodes` — fix that first; Helm uses the same config |
-| `Error: Kubernetes cluster unreachable: ... connection refused` | Wrong context, or cluster stopped | `kubectl config current-context`; start the cluster |
+| `Error: kubernetes cluster unreachable: Get "http://localhost:8080/version"` | No kubeconfig, or the cluster is stopped | Run `kubectl get nodes` — fix that first; Helm uses the same config |
+| `Error: kubernetes cluster unreachable: ... connection refused` (with a real server address) | Wrong context, or cluster stopped | `kubectl config current-context`; start the cluster |
 | `WARNING: Kubernetes configuration file is group-readable. This is insecure.` | Loose permissions on `~/.kube/config` | `chmod 600 ~/.kube/config` |
 | `Error: INSTALLATION FAILED: cannot re-use a name that is still in use` | A release with that name already exists in that namespace | Pick another name, or `helm upgrade --install` |
 | `Error: repo podinfo not found` | Repository not added in *this* environment (common in WSL vs Windows) | `helm repo add ...` then `helm repo update` |
-| apt: `Could not resolve 'baltocdn.com'` / `404` | Retired Helm apt repository | Delete the old `.list` file; §7 Option B |
+| apt: `Could not resolve 'baltocdn.com'` / `404` | Retired Helm apt repository | Delete the old `.list` file; §5.2 |
+| `Failed to install helm` from the script with `USE_SUDO=false` | `HELM_INSTALL_DIR` folder does not exist | `mkdir -p ~/.local/bin` first (§5.1) |
+| `[WARNING] Could not find git` from the script | `git` not installed | Harmless for installing; `sudo apt-get install -y git` to use plugins |
+| `bash: /usr/local/bin/helm: No such file or directory` after switching method | bash remembers the old location | `hash -r` or open a new terminal |
+| apt install shows an older version than helm.sh | The apt repository trails releases slightly | Expected; use §5.1 if you need the newest |
 | `helm version` shows `v3.x` after following this guide | Used `get-helm-3`, or an old copy earlier on `PATH` | `type -a helm` (Linux/macOS) or `Get-Command helm -All` (Windows); remove the old one |
 | Anything mentioning `Tiller` or `helm init` | Helm 2 tutorial | Ignore — not needed since Helm 3 |
 | `cannot execute binary file: Exec format error` | Wrong architecture downloaded | Check `uname -m`, re-download |

@@ -10,7 +10,7 @@ Each tool has its own self-contained guide. Read only the ones you need.
 | [helm.md](./helm.md) | Installs pre-packaged applications ("charts") into a cluster | Installing ingress controllers, monitoring, databases, your own apps |
 | [eksctl.md](./eksctl.md) | Creates and manages Amazon EKS clusters with one command (also covers installing the AWS CLI) | Only if you use **Amazon EKS** |
 
-Versions current as of **2026-11-29**: kubectl **v1.37.3**, Helm **v4.3.2**, eksctl **v0.232.0**. All commands install the **latest** release by default, and each guide shows how to pin an older one.
+Versions current as of **2026-11-29**: kubectl **v1.37.3**, Helm **v4.3.2**, eksctl **v0.232.0**. All commands install the **latest** release by default, and each guide shows how to pin an older one. The Ubuntu / WSL2 steps were tested on Ubuntu 24.04 and 22.04.
 
 ---
 
@@ -47,13 +47,21 @@ Then create a cluster with one of the guides in [`../kubernetes-cluster-setup/`]
 
 ## Pick your platform method at a glance
 
-| | Windows | WSL2 | macOS | Linux |
+| | Windows | WSL2 / Ubuntu | macOS | Other Linux |
 |---|---|---|---|---|
-| **kubectl** | `winget install -e --id Kubernetes.kubectl` | Linux steps | `brew install kubectl` | Direct binary, or `apt`/`dnf` from `pkgs.k8s.io` |
-| **helm** | `winget install -e --id Helm.Helm` | Linux steps | `brew install helm` | Official `get-helm-4` script, or `apt` |
-| **eksctl** | `winget install -e --id eksctl.eksctl` | Linux steps | `brew install eksctl` | Direct binary from GitHub releases |
+| **kubectl** | `winget install -e --id Kubernetes.kubectl` | `apt` from `pkgs.k8s.io` — [kubectl.md §4](./kubectl.md#4-wsl2-and-ubuntu) | `brew install kubectl` | Direct binary, or `dnf` from `pkgs.k8s.io` |
+| **helm** | `winget install -e --id Helm.Helm` | `get-helm-4` script or `apt` — [helm.md §5](./helm.md#5-wsl2-and-ubuntu) | `brew install helm` | `get-helm-4` script |
+| **eksctl** | `winget install -e --id eksctl.eksctl` | Direct binary + AWS CLI v2 — [eksctl.md §5](./eksctl.md#5-wsl2-and-ubuntu) | `brew install eksctl` | Direct binary from GitHub releases |
 
 The one-liners are a summary. Follow the full guide for checksums, `PATH` setup, verification, and troubleshooting.
+
+---
+
+## Ubuntu and WSL2 users
+
+Each guide has one **"WSL2 and Ubuntu"** section that is complete on its own — you never need to read the general Linux section. Those sections were run end to end on **Ubuntu 24.04 and 22.04** on 2026-11-29, and the expected output shown is what the commands actually printed, including the "errors" that are normal before you have a cluster or AWS credentials.
+
+They apply equally to Ubuntu on WSL2, Ubuntu Desktop, Ubuntu Server, and Ubuntu EC2 instances. WSL2-only notes are in a clearly marked subsection at the end that native Ubuntu users skip.
 
 ---
 
@@ -61,9 +69,9 @@ The one-liners are a summary. Follow the full guide for checksums, `PATH` setup,
 
 WSL2 is a separate Linux system running on your Windows machine. That has three consequences that trip up almost everyone:
 
-1. **Install tools on the side you will use them.** `kubectl.exe` installed with winget is *not* the `kubectl` inside your Ubuntu terminal, and the reverse is also true.
-2. **Config files are separate.** Windows uses `C:\Users\<you>\.kube\config` and `C:\Users\<you>\.aws\`. WSL uses `/home/<you>/.kube/config` and `/home/<you>/.aws/`. A cluster or AWS login set up on one side is invisible on the other until you share the files (each guide shows how).
-3. **Windows programs leak into WSL's `PATH`.** Run `type -a kubectl` (or `helm`, `eksctl`) in WSL and make sure the first result is a Linux path, not `/mnt/c/...exe`.
+1. **Install tools on the side you will use them.** `kubectl` installed with winget on Windows is *not* the `kubectl` inside your Ubuntu terminal. From WSL, Windows tools are visible only under their `.exe` name (`kubectl.exe`, `helm.exe`) — typing plain `kubectl` in WSL runs the Linux one, or says *command not found* if you have not installed it in Ubuntu yet.
+2. **Config files are separate.** Windows uses `C:\Users\<you>\.kube\config` and `C:\Users\<you>\.aws\`. WSL uses `/home/<you>/.kube/config` and `/home/<you>/.aws/`. A cluster or AWS login set up on one side is invisible on the other until you share the files (each guide shows how). Your Windows and WSL user names are often different — the guides find the Windows folder for you with `wslpath`.
+3. **Do not alias the `.exe` versions** (`alias kubectl=kubectl.exe`). They read the Windows config files and misunderstand Linux paths.
 
 If you are not sure which to use: if you run your other Kubernetes tooling (Docker, Kind, Minikube) from an Ubuntu terminal, use **WSL2** for everything. If you use PowerShell, use **Windows** for everything. Mixing them is possible but is the main source of "it works in one terminal but not the other" problems.
 
