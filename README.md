@@ -8,6 +8,7 @@ Step-by-step installation guides for learners. Each guide assumes no prior exper
 |-------|----------------|------|
 | [Flask Installation Guide](./flask_installation_guide.md) | Installing Flask on Windows, WSL, and macOS | Free |
 | [Jenkins on AWS EC2 — Manual Deployment](./jenkins_ec2_deployment_guide.md) | Deploying Jenkins on an EC2 instance from the AWS Console and accessing it securely | ~$1/day while running — **clean up when done** |
+| [Kubernetes CLI Tools — kubectl, Helm, eksctl](./cli-tools/) | Installing `kubectl`, `helm`, and `eksctl` (+ AWS CLI) on Windows, WSL2, macOS, and Linux — one guide per tool | Free |
 | [Single-Node Kubernetes Cluster Setup Handbook](./kubernetes-cluster-setup/) | Four independent guides — kubeadm, Minikube, Kind, and a small Amazon EKS cluster — each on a laptop (Windows/WSL2/Linux/macOS) or one Ubuntu EC2 instance | Free locally; EC2 and EKS bill hourly — **clean up when done** |
 
 ## Scripts

@@ -197,6 +197,8 @@ If a quota is too low: **Service Quotas → AWS services → *service* → *quot
 
 You need: **AWS CLI v2**, **kubectl**, **eksctl**. Helm, Git, and jq are useful.
 
+The commands below are the short version. Full per-platform guides — with checksums, PATH setup, WSL2 notes, upgrade and troubleshooting — are in [`cli-tools/`](../../cli-tools/): [kubectl](../../cli-tools/kubectl.md) · [eksctl + AWS CLI](../../cli-tools/eksctl.md) · [Helm](../../cli-tools/helm.md).
+
 > [!TIP]
 > **AWS CloudShell needs none of this.** Open the AWS Console → the `>_` icon in the top bar → you get a browser shell with the AWS CLI and `kubectl` pre-installed and already authenticated as your console identity. Install `eksctl` in it (§4.5) and you are ready. Skip to §5.3.
 >
@@ -302,7 +304,7 @@ Kustomize Version: v5.x.x
 
 ```powershell
 # PowerShell
-winget install -e --id Weaveworks.eksctl
+winget install -e --id eksctl.eksctl
 ```
 
 Or Chocolatey:
@@ -321,7 +323,7 @@ PLATFORM="$(uname -s)_$ARCH"
 
 curl -sLO "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_${PLATFORM}.tar.gz"
 curl -sL "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_checksums.txt" \
-  | grep "$PLATFORM" | sha256sum --check
+  | grep " eksctl_${PLATFORM}.tar.gz$" | sha256sum --check
 
 tar -xzf "eksctl_${PLATFORM}.tar.gz" -C /tmp && rm "eksctl_${PLATFORM}.tar.gz"
 sudo mv /tmp/eksctl /usr/local/bin
@@ -331,8 +333,7 @@ sudo mv /tmp/eksctl /usr/local/bin
 
 ```bash
 # macOS Terminal
-brew tap weaveworks/tap
-brew install weaveworks/tap/eksctl
+brew install eksctl
 ```
 
 ✅ **Verify:**
@@ -366,7 +367,7 @@ winget install -e --id jqlang.jq
 
 ```bash
 # WSL Ubuntu / Linux terminal
-curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
 sudo apt-get install -y git jq
 ```
 
