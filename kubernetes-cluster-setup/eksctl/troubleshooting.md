@@ -2,6 +2,9 @@
 
 Every issue has **symptom**, **likely cause**, **diagnostic commands**, **resolution**, and the **relevant AWS console page**.
 
+> [!TIP]
+> 🪟 **On Windows without WSL?** The commands on this page are bash. Use **[windows-powershell.md](./windows-powershell.md)** or **[windows-cmd.md](./windows-cmd.md)**. Their §17 lists Windows-only problems, and their §1 shows how to translate the commands below.
+
 Jump to: [First response](#first-response) · [Authentication](#a-authentication-and-credentials) · [Cluster creation](#b-cluster-creation) · [Nodes](#c-nodes) · [Pods and networking](#d-pods-and-networking) · [Access and kubeconfig](#e-access-and-kubeconfig) · [Deletion and leftovers](#f-deletion-and-leftovers)
 
 ```bash

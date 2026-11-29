@@ -10,6 +10,9 @@ An optional exercise: scale the managed node group from **1** node to **2**, wat
 
 Assumes you followed [README.md](./README.md) and have a cluster with desired 1 / min 1 / max 2.
 
+> [!TIP]
+> 🪟 **On Windows without WSL?** The commands on this page are bash. Use **[windows-powershell.md](./windows-powershell.md)** or **[windows-cmd.md](./windows-cmd.md)** — they cover this exercise in their §14, translated and tested.
+
 ---
 
 ## Contents
@@ -449,7 +452,7 @@ kubectl get nodes --no-headers | wc -l        # must print 1
 
 - Managed node groups — <https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html>
 - Updating a managed node group — <https://docs.aws.amazon.com/eks/latest/userguide/update-managed-node-group.html>
-- `eksctl scale nodegroup` — <https://eksctl.io/usage/managing-nodegroups/>
+- `eksctl scale nodegroup` — <https://eksctl.io/usage/nodegroup-managed/#_scaling_managed_nodegroups>
 - Topology spread constraints — <https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/>
 - DaemonSets — <https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/>
 - EC2 on-demand pricing — <https://aws.amazon.com/ec2/pricing/on-demand/>

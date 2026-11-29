@@ -9,7 +9,7 @@ Every guide is self-contained. You never need to read another guide to finish th
 | [Guide 1 — kubeadm](./kubeadm/) | `kubeadm` + `containerd` | Native Linux · WSL2 · Ubuntu VM on macOS · one Ubuntu EC2 instance |
 | [Guide 2 — Minikube](./minikube/) | `minikube` | Windows · WSL2 · Linux · macOS (Intel + Apple Silicon) · one Ubuntu EC2 instance |
 | [Guide 3 — Kind](./kind/) | `kind` | Windows · WSL2 · Linux · macOS (Intel + Apple Silicon) · one Ubuntu EC2 instance |
-| [Guide 4 — Amazon EKS](./eksctl/) | `eksctl` | AWS — 1 worker node, maximum 2 |
+| [Guide 4 — Amazon EKS](./eksctl/) | `eksctl` | AWS — 1 worker node, maximum 2. Driven from Linux · macOS · WSL2 · CloudShell (bash), or Windows [PowerShell](./eksctl/windows-powershell.md) / [Command Prompt](./eksctl/windows-cmd.md) |
 
 ---
 
@@ -214,7 +214,9 @@ kubernetes-cluster-setup/
     │   └── 30-service-loadbalancer.yaml
     ├── scaling.md
     ├── cleanup.md
-    └── troubleshooting.md
+    ├── troubleshooting.md
+    ├── windows-powershell.md
+    └── windows-cmd.md
 ```
 
 ---
@@ -225,6 +227,8 @@ kubernetes-cluster-setup/
 |--------|---------|
 | `# PowerShell (Administrator)` | Run in an elevated Windows PowerShell window |
 | `# PowerShell` | Run in a normal Windows PowerShell window |
+| `REM Command Prompt` | Run in a Windows Command Prompt (`cmd.exe`) window |
+| `# Local terminal` | EKS guide: bash on Linux, macOS, WSL2, or CloudShell (Windows users: see the eksctl Windows pages) |
 | `# WSL Ubuntu` | Run inside your Ubuntu WSL2 distribution |
 | `# Linux terminal` | Run on a native Linux host |
 | `# macOS Terminal` | Run in macOS Terminal / iTerm |

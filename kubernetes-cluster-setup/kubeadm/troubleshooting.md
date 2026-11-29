@@ -2,7 +2,7 @@
 
 Every issue below has **symptoms**, **cause**, a **diagnostic command**, and a **resolution**.
 
-Jump to: [First-response commands](#first-response-commands) · [Environment issues](#a-environment-issues) · [Runtime and kubelet](#b-container-runtime-and-kubelet) · [Cluster init](#c-cluster-initialization) · [Node not ready / networking](#d-node-not-ready-and-networking) · [Scheduling](#e-scheduling) · [Access and kubeconfig](#f-access-and-kubeconfig) · [Platform-specific](#g-platform-specific) · [Certificates](#h-certificates)
+Jump to: [First-response commands](#first-response-commands) · [Environment issues](#a-environment-issues) · [Runtime and kubelet](#b-container-runtime-and-kubelet) · [Cluster init](#c-cluster-initialization) · [Node not ready / networking](#d-node-notready-and-networking) · [Scheduling](#e-scheduling) · [Access and kubeconfig](#f-access-and-kubeconfig) · [Platform-specific](#g-platform-specific) · [Certificates](#h-certificates)
 
 ---
 

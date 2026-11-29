@@ -5,6 +5,9 @@
 
 Follow the steps **in order**. The order matters: several resources are created *by Kubernetes* rather than by eksctl, and once the cluster is gone there is nothing left to clean them up. They then bill indefinitely.
 
+> [!TIP]
+> 🪟 **On Windows without WSL?** The commands on this page are bash. Use **[windows-powershell.md](./windows-powershell.md)** or **[windows-cmd.md](./windows-cmd.md)** — they cover cleanup in their §15–16, translated and tested.
+
 ```bash
 # Local terminal — set these once
 export CLUSTER_NAME=<CLUSTER_NAME>
@@ -254,7 +257,7 @@ Takes **10–15 minutes**. Do not interrupt it.
 > [!NOTE]
 > eksctl *attempts* to clean up load balancers created by Services and Ingresses (see the line in the output). It is best-effort — which is exactly why steps 1–2 came first, and why you verify again in step 12.
 
-**If deletion gets stuck**, see [troubleshooting.md](./troubleshooting.md#f4-cluster-deletion-stuck). The usual cause is a leftover ENI or security group holding a reference to the VPC.
+**If deletion gets stuck**, see [troubleshooting.md](./troubleshooting.md#f1-cluster-deletion-stuck). The usual cause is a leftover ENI or security group holding a reference to the VPC.
 
 ---
 
@@ -630,7 +633,7 @@ You cannot scale to zero: `minSize: 0` is possible on a managed node group, but 
 ## Official documentation
 
 - Deleting a cluster — <https://docs.aws.amazon.com/eks/latest/userguide/delete-cluster.html>
-- `eksctl delete cluster` — <https://eksctl.io/usage/cluster-deletion/>
+- `eksctl delete cluster` — <https://eksctl.io/usage/creating-and-managing-clusters/#_delete_cluster>
 - EKS pricing — <https://aws.amazon.com/eks/pricing/>
 - Cost Explorer — <https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html>
 - AWS Budgets — <https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html>

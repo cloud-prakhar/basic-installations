@@ -4,6 +4,9 @@ Everything you need **before** running `eksctl create cluster`: the AWS account 
 
 Do not skip §6. Ten minutes of validation saves a twenty-minute failed cluster creation.
 
+> [!TIP]
+> 🪟 **On Windows without WSL?** The commands on this page are bash. Use **[windows-powershell.md](./windows-powershell.md)** or **[windows-cmd.md](./windows-cmd.md)** — they contain every command from this page, translated and tested.
+
 Validated **2026-08-05** with eksctl **v0.229.0**, AWS CLI **v2**, kubectl **1.36**.
 
 ---
@@ -404,12 +407,13 @@ CloudShell already has the AWS CLI and `kubectl`, and is already authenticated.
 
 | Command | Windows | WSL2 | Linux | macOS | CloudShell |
 |---|---|---|---|---|---|
-| `winget install ...` | PowerShell | — | — | — | — |
+| `winget install ...` | PowerShell or Command Prompt | — | — | — | — |
 | `brew install ...` | — | — | — | macOS Terminal | — |
 | `curl ... \| sudo install` | — | WSL Ubuntu | Linux terminal | macOS Terminal | CloudShell |
-| `aws`, `kubectl`, `eksctl` | PowerShell | WSL Ubuntu | Linux terminal | macOS Terminal | CloudShell |
+| `aws`, `kubectl`, `eksctl` | PowerShell or Command Prompt | WSL Ubuntu | Linux terminal | macOS Terminal | CloudShell |
+| The `# Local terminal` blocks in this guide | ❌ bash only — use [windows-powershell.md](./windows-powershell.md) / [windows-cmd.md](./windows-cmd.md) | ✅ | ✅ | ✅ | ✅ |
 
-Pick **one** environment and stay in it. Credentials configured in PowerShell are not visible inside WSL, and vice versa — a very common source of "it worked a minute ago".
+Pick **one** environment and stay in it. Credentials configured in PowerShell are not visible inside WSL, and vice versa — a very common source of "it worked a minute ago". (PowerShell and Command Prompt on the same Windows machine **do** share `%USERPROFILE%\.aws` and `%USERPROFILE%\.kube`; only `set` / `$env:` variables are per-window.)
 
 ---
 

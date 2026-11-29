@@ -12,12 +12,52 @@ Create a **managed** Kubernetes cluster on AWS with **one** worker node, scalabl
 | Page | Contents |
 |---|---|
 | **[prerequisites.md](./prerequisites.md)** | AWS account, IAM, tool installation, authentication, pre-flight checklist. **Start here.** |
+| **[windows-powershell.md](./windows-powershell.md)** | 🪟 The whole lab — prerequisites to cleanup — with every command written for **Windows PowerShell** |
+| **[windows-cmd.md](./windows-cmd.md)** | 🪟 The whole lab with every command written for **Windows Command Prompt** (`cmd.exe`) |
 | **README.md** (this page) | Architecture, cost, creating the cluster, verification, sample app, add-ons, IAM and access |
 | **[cluster-config.yaml](./cluster-config.yaml)** | The full eksctl config file, every field commented |
 | **[scaling.md](./scaling.md)** | Optional exercise: scale 1 → 2 nodes and back |
 | **[cleanup.md](./cleanup.md)** | 🔴 **Do not skip.** Ordered deletion and a cost checklist |
 | **[troubleshooting.md](./troubleshooting.md)** | Symptom → cause → diagnostics → resolution |
 | **[manifests/](./manifests/)** | Sample application |
+
+---
+
+## Choose your operating system and shell
+
+The commands on this page and on [prerequisites.md](./prerequisites.md), [scaling.md](./scaling.md), [cleanup.md](./cleanup.md), and [troubleshooting.md](./troubleshooting.md) are **bash**, marked `# Local terminal`. Find your row:
+
+| You are on | Use this shell | Follow |
+|---|---|---|
+| **Linux** (Ubuntu, Fedora, Amazon Linux, …) | bash | These pages as written |
+| **macOS** (Intel or Apple Silicon) | Terminal / iTerm (zsh) | These pages as written — see the macOS notes below |
+| **Windows + WSL2** | Ubuntu terminal (bash) | These pages as written — see the WSL2 notes below |
+| **Windows**, PowerShell | Windows PowerShell 5.1 or PowerShell 7 | 🪟 **[windows-powershell.md](./windows-powershell.md)** |
+| **Windows**, Command Prompt | `cmd.exe` | 🪟 **[windows-cmd.md](./windows-cmd.md)** |
+| **AWS CloudShell** (browser) | bash | These pages as written — see [prerequisites.md §4](./prerequisites.md#4-install-the-tools) |
+
+Pick **one** and stay in it for the whole lab. Each environment has its own AWS credentials and its own kubeconfig, so a cluster created from one is not automatically visible from another.
+
+**Do not paste the bash blocks into PowerShell or Command Prompt.** `export`, `\` line continuations, `$(...)`, `grep`, and `'single-quoted'` queries all behave differently there — sometimes failing loudly, sometimes silently returning the wrong answer. The two Windows pages contain a translated, tested copy of every command.
+
+### Operating-system notes
+
+**Linux** — nothing special. Install the tools with [cli-tools/](../../cli-tools/).
+
+**macOS**
+
+- zsh (the default shell) runs every bash block here unchanged.
+- `watch` (used in §4.4) is not installed by default: `brew install watch`.
+- `date -d` is GNU-only. Where a block computes a date with `date -u -d '7 days ago'`, use `date -u -v-7d +%Y-%m-%d` instead (the blocks note this).
+- Apple Silicon is fine: the tools are native `arm64`, and the cluster's nodes are x86 `t3` instances regardless of your laptop.
+
+**WSL2 (Ubuntu on Windows)**
+
+- Install the tools **inside** Ubuntu ([cli-tools/eksctl.md §5](../../cli-tools/eksctl.md#5-wsl2-and-ubuntu)), not on the Windows side.
+- WSL has its own `~/.aws` and `~/.kube`, separate from `C:\Users\<you>\`. A login done in PowerShell does not apply in WSL.
+- If AWS calls fail with `SignatureDoesNotMatch` after the laptop slept, WSL's clock has drifted: run `wsl --shutdown` from PowerShell and reopen Ubuntu.
+
+**Windows (PowerShell or Command Prompt)** — use the dedicated pages above. They also cover the Windows-only gotchas: the AWS CLI pager stopping output at `-- More --`, `curl` vs `curl.exe`, and line continuation characters.
 
 ---
 
@@ -275,7 +315,7 @@ Creation takes **15–20 minutes**. `eksctl` builds two CloudFormation stacks:
 > [!TIP]
 > **Do not interrupt it.** `Ctrl+C` leaves half-built CloudFormation stacks that still bill. If you must stop, let it finish and then delete properly with [cleanup.md](./cleanup.md).
 >
-> Watch progress in another terminal:
+> Watch progress in another terminal (macOS: `brew install watch` first; Windows: see [windows-powershell.md §8](./windows-powershell.md#8-create-the-cluster--with-a-command)):
 > ```bash
 > watch -n 30 "aws cloudformation list-stacks --region $AWS_REGION \
 >   --query 'StackSummaries[?starts_with(StackName, \`eksctl-\`)].{Name:StackName,Status:StackStatus}' --output table"
@@ -314,8 +354,10 @@ Check nothing was missed:
 
 ```bash
 # Local terminal
-grep -n '<' my-cluster.yaml && echo "❌ placeholders remain" || echo "✅ no placeholders left"
+grep -nE '^[^#]*<[A-Z_-]+>' my-cluster.yaml && echo "❌ placeholders remain" || echo "✅ no placeholders left"
 ```
+
+The pattern skips comment lines — the file's comments mention `<PLACEHOLDER>` on purpose.
 
 ### 5.2 What the config contains
 
